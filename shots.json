@@ -1,0 +1,6 @@
+[
+  { "name": "1-title.jpg", "query": "?shot=title&seed=3", "width": 1280, "height": 720, "scale": 1 },
+  { "name": "2-network.jpg", "query": "?shot=network&seed=3", "width": 1280, "height": 720, "scale": 1 },
+  { "name": "3-fleet-ledger.jpg", "query": "?shot=company&seed=3", "width": 1280, "height": 720, "scale": 1 },
+  { "name": "4-mobile.jpg", "query": "?shot=mobile&seed=3", "width": 390, "height": 844, "scale": 1.5 }
+]
