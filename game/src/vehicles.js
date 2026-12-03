@@ -79,7 +79,7 @@ export function buyVehicle(game, route, modelId) {
     id: game.nextVehicleId++, model: modelId, kind: model.kind, name: `${model.name.split(' ')[0]} #${count}`,
     routeId: route.id, stopIdx: 0, path: [spawn], seg: 0, t: 0, x: c.x, y: c.y, angle: 0,
     state: 'run', timer: 0, cargo: null, engine: 0, capLevel: 0, value: model.cost * 0.85,
-    profitYear: 0, profitLast: 0, trips: 0, age: 0, trail: [{ x: c.x, y: c.y }], queueAt: -1, flash: 0,
+    profitYear: 0, profitLast: 0, lifetimeFreight: 0, commissioned: game.time.day, trips: 0, age: 0, trail: [{ x: c.x, y: c.y }], queueAt: -1, flash: 0,
   };
   planLeg(game, v, spawn);
   game.vehicles.push(v);
@@ -98,6 +98,20 @@ export function deleteRoute(game, route) {
   for (const v of game.vehicles.filter((o) => o.routeId === route.id)) sellVehicle(game, v);
   for (const id of route.stops) game.net.stations[id].routes -= 1;
   route.removed = true;
+}
+
+/** Realized freight per operating second. A proposed throughput increase assumes
+ * the route continues to carry the same mix of cargo with sufficient supply. */
+export function freightRate(game, v) {
+  const seconds = (game.time.day - v.commissioned) * DAY_SECONDS;
+  return seconds > 0 ? v.lifetimeFreight / seconds : 0;
+}
+
+export function upgradeYield(game, v, which) {
+  const attribute = which === 'engine' ? 'engine' : 'capLevel';
+  const throughput = which === 'engine' ? speedOf : capacityOf;
+  const upgraded = { ...v, [attribute]: v[attribute] + 1 };
+  return freightRate(game, v) * (throughput(game, upgraded) / throughput(game, v) - 1);
 }
 
 export function upgradeCost(v, which) {
@@ -208,6 +222,7 @@ function deliver(game, v, st) {
   saturate(game, buyer, v.cargo.type, amount);
   receiveCargo(game, buyer, v.cargo.type, amount);
   recordDelivery(game, buyer, v.cargo.type, amount);
+  v.lifetimeFreight += income;
   v.profitYear += income;
   game.routes[v.routeId].profitYear += income;
   game.stats.delivered += amount;

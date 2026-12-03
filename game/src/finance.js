@@ -3,7 +3,7 @@
 // adds what the fleet and the network are worth.
 import { DAYS_PER_QUARTER, DAYS_PER_MONTH, DAYS_PER_YEAR, FINANCE } from './config.js';
 
-export const INCOME_CATS = { cargo: 'Freight', passengers: 'Passengers', contracts: 'Contracts' };
+export const INCOME_CATS = { quay: 'Quay dues', cargo: 'Freight', passengers: 'Passengers', contracts: 'Contracts' };
 export const EXPENSE_CATS = { construction: 'Construction', vehicles: 'New vehicles', upkeep: 'Maintenance', fuel: 'Fuel', wages: 'Crew wages', interest: 'Loan interest', research: 'Research', penalties: 'Penalties' };
 
 function blankBook() {

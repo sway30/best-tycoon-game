@@ -1,6 +1,7 @@
 // A new company: the generated valley, an empty network, the economy's books and the clock.
 // Everything the simulation changes lives on this one object, so a scene can be staged by
 // playing it forward and the UI can read it without asking anyone.
+import { createQuay } from './quay.js';
 import { MODES } from './config.js';
 import { createContracts } from './contracts.js';
 import { createFinance } from './finance.js';
@@ -23,7 +24,7 @@ export function createGame(seed, mode = 'campaign') {
     time: { day: 0, speed: 1 },
     money: MODES[mode].money,
     loan: 0,
-    finance: createFinance(),
+    finance: createFinance(), quay: createQuay(),
     market: createMarket(map, rng),
     research: createResearch(),
     contracts: createContracts(),

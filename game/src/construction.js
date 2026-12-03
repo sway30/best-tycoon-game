@@ -1,9 +1,10 @@
 // Building things: pricing and laying rail and road lines (forest cleared, hills dearer, bridges
 // over the river), stations, truck stops, docks and depots, factories on the industrial plots,
 // depot workshop upgrades, and the bulldozer. Every function answers {ok, why, cost}.
-import { COST, DEPOT_UPGRADE, INDUSTRY, PLOT_BUILDINGS, T } from './config.js';
+import { COST, DEPOT_UPGRADE, INDUSTRY, PLOT_BUILDINGS, T, TILE } from './config.js';
 import { pay } from './finance.js';
 import { createIndustry } from './industries.js';
+import { charter, DUES } from './quay.js';
 import { claimFootprint, inMap, isWater, tileIndex } from './mapgen.js';
 import { registerBuyer } from './market.js';
 import { DIRS, addDepot, addStation, refreshCatchments, setTrack } from './network.js';
@@ -135,6 +136,13 @@ export function buildOnPlot(game, plot, kind) {
   const ind = createIndustry(game.map.industries.length, kind, plot.x, plot.y, INDUSTRY[kind].name);
   game.map.industries.push(ind);
   plot.built = ind.id;
+  const previous = charter(game.quay);
+  game.quay.tenants++;
+  game.quay.base += DUES[kind];
+  if (charter(game.quay) !== previous) {
+    game.notify(charter(game.quay) + ' awarded!', 'good');
+    game.fx.push({ type: 'charter', x: plot.x * TILE, y: plot.y * TILE });
+  }
   claimFootprint(game.map, plot.x, plot.y, plot.w, plot.h, { type: 'industry', id: ind.id });
   if (INDUSTRY[kind].accepts.length) registerBuyer(game, ind);
   refreshCatchments(game);

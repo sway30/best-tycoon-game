@@ -1,17 +1,14 @@
 // The title screen over the live valley (mode choice, how to play, what you can build), the
 // help card and the end-of-game result.
-import { INDUSTRY, MODES, PLOT_BUILDINGS } from './config.js';
+import { MODES } from './config.js';
 import { companyValue } from './finance.js';
 import { button, icon, money, shortMoney } from './ui-kit.js';
 
 export function renderTitle() {
   const modes = Object.entries(MODES).map(([id, m]) => button(`<b>${m.name}</b><small>${m.text}</small><em>${id === 'sandbox' ? 'Free build' : `Start with ${shortMoney(m.money)}`}</em>`, 'newgame', id, { cls: `mode mode-${id}` })).join('');
-  const plots = PLOT_BUILDINGS.map((b) => `<span class="build-tag"><span class="swatch swatch-${b.kind}"></span>${INDUSTRY[b.kind].name} <b>${shortMoney(b.cost)}</b></span>`).join('');
-  return `<div class="title-banner"><div class="logo"><span>HARBORLINE</span><span>TYCOON</span></div>
-      <p>Lay rail, roads and sea lanes. Feed the factories. Grow a coastal empire.</p></div>
-    <div class="title-foot"><div class="modes">${modes}</div>
-      <div class="build-tags">${plots}</div>
-      <p class="hint">Trains · Trucks · Tugboats · Contracts · Research · Quarterly ledger</p></div>`;
+  return `<section class="shipping-poster"><img src="./packet-ship.svg" alt=""><div class="poster-copy">
+    <h1>Harborline<br><i>Tycoon</i></h1><p>Turn a working quay into a coastal freight empire.</p>
+    <div class="modes">${modes}</div></div></section>`;
 }
 
 export function renderHelp() {
@@ -33,6 +30,7 @@ export function renderOutcome(app) {
   return `<div class="result ${o.won ? 'won' : 'lost'}"><h2>${o.won ? 'Harbor magnate!' : 'Final whistle'}</h2><p>${o.reason}</p>
     <div class="stats"><span><b>${money(companyValue(game))}</b>company value</span><span><b>${Math.round(game.stats.delivered).toLocaleString('en-US')}</b>cargo delivered</span>
     <span><b>${game.vehicles.length}</b>vehicles</span><span><b>${game.stats.contractsWon}</b>contracts won</span></div>
+    ${o.won ? `<p>Found a successor company to start a fresh campaign with a permanent 1.25× multiplier on quay income.</p>${button('Found successor company', 'successor', '', {cls:'go'})}` : ''}
     <div class="row">${button(`${icon('play', 14)} Keep playing`, 'continue', '', { cls: 'go' })}${button('New company', 'quit', '')}</div></div>`;
 }
 

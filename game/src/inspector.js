@@ -1,11 +1,13 @@
 // The side card for whatever is picked on the map: a station and its queue, an industry and its
 // prices, a vehicle and its upgrades, a depot, an empty plot with the four factories you can
 // build, a route, or the route builder while the Route tool is out.
+import { quayPanel } from './quay-panel.js';
+import { tenantGain } from './quay.js';
 import { CARGO, DEPOT_UPGRADE, INDUSTRY, PLOT_BUILDINGS, VEHICLES } from './config.js';
 import { priceMultiplier } from './market.js';
 import { routeLength } from './network.js';
 import { stationCapacity } from './industries.js';
-import { capacityOf, modelsFor, spawnTileFor, upgradeCost } from './vehicles.js';
+import { capacityOf, freightRate, upgradeYield, modelsFor, spawnTileFor, upgradeCost } from './vehicles.js';
 import { button, cargoChip, esc, icon, meter, money, ratingColor, shortMoney } from './ui-kit.js';
 
 function card(title, body, sub = '') {
@@ -18,7 +20,10 @@ export function buyButtons(app, route) {
   const { game } = app;
   const ready = spawnTileFor(game, route) !== null;
   if (!ready) return `<p class="warn">Place a ${route.kind === 'train' ? 'rail' : 'road'} depot on track linked to this line, then buy.</p>`;
-  return `<div class="row wrap">${modelsFor(game, route.kind).map((id) => button(`+ ${VEHICLES[id].name} <b>${shortMoney(VEHICLES[id].cost)}</b>`, 'buy', `${route.id},${id}`, { cls: 'go', disabled: game.mode !== 'sandbox' && game.money < VEHICLES[id].cost })).join('')}</div>`;
+  const peers = game.vehicles.filter(v => v.routeId === route.id);
+  const average = peers.length ? peers.reduce((sum, v) => sum + freightRate(game, v), 0) / peers.length : 0;
+  const forecast = average ? ` · line avg ${money(average)}/s` : ' · unrated line';
+  return `<div class="row wrap">${modelsFor(game, route.kind).map((id) => button(`+ ${VEHICLES[id].name} <b>${shortMoney(VEHICLES[id].cost)}</b>${forecast}`, 'buy', `${route.id},${id}`, { cls: 'go', disabled: game.mode !== 'sandbox' && game.money < VEHICLES[id].cost })).join('')}</div>`;
 }
 
 function routeName(game, route) {
@@ -46,6 +51,7 @@ function industry(app, id) {
   const { game } = app;
   const ind = game.map.industries[id];
   const def = INDUSTRY[ind.kind];
+
   const rows = [];
   if (def.produces) rows.push(`<p>Makes ${cargoChip(def.produces)} · last month <b>${ind.lastProduced}</b>, shipped <b>${ind.lastMoved}</b></p>`);
   if (def.converts) rows.push(`<p>Input stock: <b>${Math.round(ind.input)}</b></p>`);
@@ -60,6 +66,7 @@ function industry(app, id) {
   if (ind.kind === 'warehouse') rows.push('<p>Stations within 5 tiles gain +20% rating and storage.</p>');
   const served = game.net.stations.filter((st) => !st.removed && st.served.includes(id));
   rows.push(served.length ? `<p><small>Stations:</small> ${served.map((st) => button(esc(st.name), 'pick', `station,${st.id}`, { cls: 'plain link' })).join(' ')}</p>` : '<p class="warn">No station in range. Build one within 3 tiles.</p>');
+  if (ind.kind === 'port') return card('Harbor exchange', quayPanel(game) + '<h3>Terminal trade</h3>' + rows.join(''), ind.name);
   return card(ind.name, rows.join(''), 'Industry');
 }
 
@@ -70,7 +77,7 @@ function vehicle(app, id) {
   const model = VEHICLES[v.model];
   const route = game.routes[v.routeId];
   const load = v.cargo ? cargoChip(v.cargo.type, `${v.cargo.amount}/${capacityOf(game, v)} ${CARGO[v.cargo.type].name}`) : `<small>Empty (holds ${capacityOf(game, v)})</small>`;
-  const upgrade = (which, level, label) => (level >= 2 ? `<span class="maxed">${label} MAX</span>` : button(`${label} ${level}/2 <b>${shortMoney(upgradeCost(v, which))}</b>`, 'upgrade', `${v.id},${which}`, { cls: 'go' }));
+  const upgrade = (which, level, label) => (level >= 2 ? `<span class="maxed">${label} MAX</span>` : button(`${label} ${level}/2 <b>${shortMoney(upgradeCost(v, which))}</b> · est. +${money(upgradeYield(game, v, which))}/s`, 'upgrade', `${v.id},${which}`, { cls: 'go' }));
   return card(v.name, `${routeSummary(app, route)}<p>${load}</p>
     <p>Profit this year <b class="up">${money(v.profitYear)}</b><br><small>Last year ${money(v.profitLast)} · ${v.trips} calls · upkeep $${model.upkeep + model.wage}/day</small></p>
     <p>${v.state === 'broken' ? '<span class="down">Broken down! Hire mechanics.</span>' : v.state === 'queue' ? 'Queuing for a loading bay.' : v.state === 'load' ? 'Loading.' : 'En route.'}</p>
@@ -92,7 +99,7 @@ function plot(app, id) {
   const { game } = app;
   const p = game.map.plots[id];
   if (!p || p.built !== null) return '';
-  const offers = PLOT_BUILDINGS.map((b) => button(`<span class="swatch swatch-${b.kind}"></span><span><b>${INDUSTRY[b.kind].name}</b><small>${b.pitch}</small></span><em>${shortMoney(b.cost)}</em>`, 'plotbuild', `${id},${b.kind}`, { cls: 'offer', disabled: game.mode !== 'sandbox' && game.money < b.cost })).join('');
+  const offers = PLOT_BUILDINGS.map((b) => button(`<span class="swatch swatch-${b.kind}"></span><span><b>${INDUSTRY[b.kind].name}</b><small>${b.pitch}</small><small>+${money(tenantGain(game.quay, b.kind))}/s quay dues</small></span><em>${shortMoney(b.cost)}</em>`, 'plotbuild', `${id},${b.kind}`, { cls: 'offer', disabled: game.mode !== 'sandbox' && game.money < b.cost })).join('');
   return card('Empty plot', offers, 'Choose what to build here');
 }
 

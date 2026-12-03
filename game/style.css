@@ -332,3 +332,95 @@ th { font-size: 11px; color: var(--muted); }
   .build-tags { gap: 4px; }
   .build-tag { font-size: 11px; }
 }
+
+/* Port authority colors and a lithographed packet-boat poster over the living map. */
+.shipping-poster { position:fixed; left:clamp(16px,4vw,72px); top:50%; transform:translateY(-50%); width:min(410px,42vw); color:#ffecc4; background:#123f4a; border:4px solid #f5dfad; outline:2px solid #193f45; box-shadow:8px 10px 0 #153d4680; overflow:auto; max-height:94dvh; touch-action:pan-y; }
+.shipping-poster img { display:block; width:100%; border-bottom:4px solid #ecaa64; }
+.poster-copy { padding:clamp(12px,2.3vh,24px) clamp(14px,2vw,30px) 22px; }
+.poster-copy h1 { font: bold clamp(50px,6vw,88px)/.84 Georgia,serif; letter-spacing:-.065em; }
+.poster-copy h1 i { color:#ffb478; font-weight:normal; }
+.poster-copy p { margin:14px 0; color:#e2eded; font-size:15px; }
+.shipping-poster .modes { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.shipping-poster .btn.mode { border:1px solid #a2c9c3; color:#f9edcd; background:#205762; align-items:flex-start; width:100%; border-radius:3px; padding:8px 12px; gap:2px; box-shadow:none; }
+.shipping-poster .btn.mode:hover { background:#326d77; }
+.shipping-poster .mode small { display:none; }
+.shipping-poster .mode b { font-size:17px; }
+.shipping-poster .mode em { color:#d7e9e4; }
+.shipping-poster .btn.mode-campaign { grid-column:span 2; background:#ffc082; color:#203e43; border-color:#ffc082; }
+.shipping-poster .mode-campaign:hover { background:#ffce99; }
+.shipping-poster .mode-campaign b::after { content:' →'; }
+.shipping-poster .mode-campaign small { display:block; min-height:0; color:#203e43; }
+.shipping-poster .mode-campaign em { display:none; }
+#hud,.tools { background:#133c47; border-color:#d8cdb0; border-radius:7px; color:#fff2d5; box-shadow:0 3px 12px #16343b60; }
+#hud .chip { border-color:#39616a; }
+#hud .chip em { color:#d8e9e4; }
+.cash,.date { min-width:0; }
+#cash-chip b { color:#ffcf89; }
+.coin { color:#573d20; }
+.quay-chip { color:#adf7de; border:1px solid #81b9aa; background:#20545b; font:inherit; padding:3px 9px; border-radius:5px; cursor:pointer; }
+.quay-chip b,.quay-chip small { display:block; line-height:1.2; }
+.quay-chip small { color:#d1f1e9; }
+.tools .btn,.navs .btn { border-radius:4px; }
+#side { border:2px solid #1d4c53; border-radius:7px; overflow:hidden; background:#fff7e6; }
+#side .card-head { background:#163f49; color:#fff1cf; padding:10px 12px; }
+#side .card-head small { color:#c5e5de; }
+.manifest { padding-top:10px; }
+.manifest-rate,.fit { display:flex; justify-content:space-between; align-items:center; }
+.manifest-rate span { font-weight:bold; color:#26645e; }
+.manifest-rate b { font-size:20px; }
+.manifest>.meter { display:block; width:100%; margin:5px 0 8px; }
+.manifest .fit { width:100%; background:#fffdf8; border:1px solid #c7c3b3; margin:2px 0; padding:6px 8px; box-shadow:none; }
+.fit span { display:grid; text-align:left; }
+.fit strong { color:#1e6754; }
+.fit:disabled { opacity:.68; }
+.manifest .express { background:#ffc382; width:100%; border-color:#7d5731; }
+.manifest p { font-size:12px; }
+.manifest h3 { border-color:#b1cec0; }
+@media(max-width:760px) {
+  .shipping-poster { width:min(330px,calc(100vw - 30px)); left:15px; top:auto; bottom:16px; transform:none; }
+  .shipping-poster img { max-height:100px; object-fit:cover; }
+  .poster-copy h1 br { display:none; }
+  .poster-copy h1 { font-size:34px; letter-spacing:-.06em; }
+  .poster-copy h1 i { margin-left:.13em; }
+  .poster-copy p { margin:8px 0; font-size:13px; }
+  .quay-chip { order:4; padding:2px 5px; }
+  #hud { gap:3px 4px; }
+  .navs { gap:2px; }
+  .navs .nav,.navs .btn.sq { min-width:25px; width:25px; }
+  .manifest .btn { min-height:34px; }
+}
+@media(max-height:480px) {
+  .shipping-poster { bottom:auto; top:3dvh; transform:none; }
+  .shipping-poster img { display:none; }
+  .poster-copy h1 { font-size:36px; }
+  .poster-copy h1 br { display:none; }
+}
+.compact-boost { display:none; }
+.balance-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:12px 16px; margin-bottom:12px; background:#143e48; color:#fff2d1; border-bottom:4px solid #df9961; }
+.balance-strip>div+div { border-left:1px solid #668789; padding-left:15px; }
+.balance-strip small { display:block; color:#ccdfd9; }
+.balance-strip b { font: bold clamp(19px,2.2vw,30px)/1.1 Georgia,serif; }
+@media(max-width:1230px) { .navs .nav span { display:none; } }
+@media(max-width:870px) {
+ .ops { display:none; }
+ .compact-boost { display:inline; }
+ .value em { max-width:none; gap:0; font-size:9px; }
+}
+@media(max-width:760px) {
+  .value em { display:block; }
+  .compact-boost { display:block; }
+}
+@media(max-width:370px) {
+ .navs .nav,.navs .btn.sq { width:23px; min-width:23px; }
+ .chip b { font-size:12px; }
+}
+.route-card .row.wrap .btn,.card-body .row.wrap .btn { white-space:normal; flex-wrap:wrap; }
+@media (max-width:760px), (max-height:500px) and (max-width:950px) {
+  #side,#feed { bottom:calc(var(--dock-height,120px) + 10px); }
+  #side { max-height:min(38dvh,calc(100dvh - var(--dock-height,120px) - var(--hud-height,90px) - 22px)); }
+  #checklist,#hint { top:calc(var(--hud-height,90px) + 10px); }
+}
+@media (min-width:761px) and (min-height:501px), (min-width:951px) {
+  #side,#checklist { top:calc(var(--hud-height,50px) + 16px); }
+  #side { max-height:calc(100dvh - var(--hud-height,50px) - var(--dock-height,74px) - 34px); }
+}

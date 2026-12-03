@@ -15,7 +15,9 @@ const TABS = [['company', 'Fleet & Ledger'], ['research', 'Research'], ['contrac
 
 function renderCompany(app) {
   const { game } = app;
-  return `<div class="company"><section class="ledger">${renderLedger(app)}</section>
+  const month = game.finance.months.at(-1);
+  const metrics = [[month ? 'Last month’s profit' : 'Closed months', month ? money(month.profit) : '0'], ['Fleet in service', game.vehicles.length], ['Cargo delivered', Math.floor(game.stats.delivered).toLocaleString('en-US')]];
+  return `<header class="balance-strip">${metrics.map(([label, value]) => `<div><small>${label}</small><b>${value}</b></div>`).join('')}</header><div class="company"><section class="ledger">${renderLedger(app)}</section>
     <section class="fleet-side">${renderFleet(app)}</section>
     <section class="people">${renderCrew(app, true)}<div class="summary">Cash <b>${money(game.money)}</b> · Company value <b>${money(companyValue(game))}</b> · Delivered <b>${Math.round(game.stats.delivered).toLocaleString('en-US')}</b></div></section></div>`;
 }
@@ -35,6 +37,12 @@ export function createUi(app, actions) {
     hud: pick('hud'), toolbar: pick('toolbar'), side: pick('side'), feed: pick('feed'), checklist: pick('checklist'),
     modal: pick('modal'), title: pick('title'), outcome: pick('outcome'), hint: pick('hint'), status: pick('status'),
   };
+  const dockSize = new ResizeObserver(() => {
+    document.body.style.setProperty('--hud-height', els.hud.offsetHeight + 'px');
+    document.body.style.setProperty('--dock-height', els.toolbar.offsetHeight + 'px');
+  });
+  dockSize.observe(els.hud);
+  dockSize.observe(els.toolbar);
   let held = false;
 
   document.addEventListener('click', (event) => {

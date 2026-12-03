@@ -63,6 +63,29 @@ function customers(ctx, game, t) {
 
 export function drawWalkers(ctx, game, t) {
   for (const ind of game.map.industries) if (ind.kind === 'city') strollers(ctx, ind, t);
+  const port = game.map.industries.find(ind => ind.kind === 'port');
+  const phase = game.quay.progress;
+  const travel = Math.sin(phase * Math.PI);
+  const left = port.x * TILE + 9;
+  const ground = (port.y + port.h) * TILE - 6;
+  // A gantry trolley hauls a slung crate across the working apron each sailing.
+  ctx.save();
+  ctx.translate(left, ground);
+  ctx.fillStyle = '#203f49';
+  ctx.fillRect(0, -30, 3, 31);
+  ctx.fillRect(47, -30, 3, 31);
+  ctx.fillStyle = '#f9bc4e';
+  ctx.fillRect(-2, -32, 54, 4);
+  const hook = 4 + travel * 38;
+  const height = 8 + Math.abs(Math.cos(phase * Math.PI * 2)) * 7;
+  ctx.fillStyle = '#263c44';
+  ctx.fillRect(hook, -28, 1.5, height);
+  ctx.fillStyle = '#da743f';
+  ctx.fillRect(hook - 4, -28 + height, 10, 7);
+  ctx.fillStyle = '#ffe19e';
+  ctx.fillRect(hook, -28 + height, 2, 7);
+  person(ctx, 8 + 25 * travel, 1, '#f0ac38', t * 7);
+  ctx.restore();
   customers(ctx, game, t);
 }
 

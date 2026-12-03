@@ -44,13 +44,13 @@ function seaDepth(terrain) {
 
 function groundColor(t, n, depth) {
   switch (t) {
-    case T.GRASS: return mix('#5fc244', '#8fdc5a', n);
-    case T.FOREST: return mix('#4aa83c', '#6cc24c', n);
+    case T.GRASS: return mix('#89b576', '#bbcf87', n);
+    case T.FOREST: return mix('#6b9f71', '#8ab37b', n);
     case T.HILL: return mix('#a9b862', '#cfd48a', n);
-    case T.SAND: return mix('#f0d48c', '#fae9b4', n);
+    case T.SAND: return mix('#e4c893', '#f6dfad', n);
     case T.FIELD: return mix('#d9b740', '#f0d65e', n);
-    case T.RIVER: return mix('#2fa9e6', '#5cc9f4', n);
-    default: return mix('#56c8f0', '#1677c0', Math.min(1, (depth - 1) / 5 + n * 0.15));
+    case T.RIVER: return mix('#409eaa', '#72c4ba', n);
+    default: return mix('#69c5be', '#266d90', Math.min(1, (depth - 1) / 5 + n * 0.15));
   }
 }
 
@@ -78,11 +78,11 @@ function drawTree(ctx, x, y, r, seed) {
   }
   ctx.fillStyle = '#6b4a2a';
   ctx.fillRect(x - r * 0.12, y, r * 0.24, r * 0.6);
-  ctx.fillStyle = seed > 0.4 ? '#2b8a3a' : '#33994a';
+  ctx.fillStyle = seed > 0.4 ? '#3e825f' : '#43906a';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = seed > 0.4 ? '#47b04c' : '#5cc25a';
+  ctx.fillStyle = seed > 0.4 ? '#67a173' : '#75ae7a';
   ctx.beginPath();
   ctx.arc(x - r * 0.3, y - r * 0.3, r * 0.55, 0, Math.PI * 2);
   ctx.fill();
@@ -157,16 +157,27 @@ function paintShore(ctx, map, x, y) {
   const s = TILE;
   const i = tileIndex(x, y);
   if (!isWater(map.terrain[i])) return;
-  const sides = [[0, -1, 0, 0, s, 3], [1, 0, s - 3, 0, 3, s], [0, 1, 0, s - 3, s, 3], [-1, 0, 0, 0, 3, s]];
-  for (const [dx, dy, ox, oy, w, hgt] of sides) {
+  // Orient each little beach so positive local Y points out into the water.
+  const edges = [[0,-1,0,0,0], [1,0,s,0,Math.PI/2], [0,1,s,s,Math.PI], [-1,0,0,s,-Math.PI/2]];
+  for (const [dx, dy, ox, oy, angle] of edges) {
     const nx = x + dx;
     const ny = y + dy;
-    if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H) continue;
-    if (isWater(map.terrain[tileIndex(nx, ny)])) continue;
-    ctx.fillStyle = 'rgba(255,255,255,0.75)';
-    ctx.fillRect(x * s + ox, y * s + oy, w, hgt);
-    ctx.fillStyle = 'rgba(255,255,255,0.3)';
-    ctx.fillRect(x * s + ox + (dx === -1 ? 3 : dx === 1 ? -3 : 0), y * s + oy + (dy === -1 ? 3 : dy === 1 ? -3 : 0), w, hgt);
+    if (nx < 0 || ny < 0 || nx >= MAP_W || ny >= MAP_H || isWater(map.terrain[tileIndex(nx, ny)])) continue;
+    ctx.save();
+    ctx.translate(x * s + ox, y * s + oy);
+    ctx.rotate(angle);
+    const swell = 3 + 4 * hash2(x, y, 18);
+    for (const [width, color] of [[8, '#92d0c0'], [4, '#e7f1d6'], [1.5, '#e7cf99']]) {
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, width);
+      ctx.bezierCurveTo(s * .28, width + swell, s * .7, width - 1, s, width);
+      ctx.lineTo(s, 0);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+    ctx.restore();
   }
 }
 

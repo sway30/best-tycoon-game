@@ -76,13 +76,14 @@ function showTitle() {
   app.ui.refresh();
 }
 
-function newGame(mode) {
+function newGame(mode, legacy = 0) {
   const game = createGame(nextSeed(), mode);
+  game.quay.legacy = legacy;
   reset(game, 'play');
-  const farm = game.map.industries.find((i) => i.kind === 'farm');
+  const port = game.map.industries.find(i => i.kind === 'port');
+  app.view.selected = { type: 'industry', id: port.id };
   const city = game.map.industries.find((i) => i.kind === 'city');
-  if (isNarrow()) lookAt((farm.x + 6) * TILE, (farm.y - 1) * TILE, 0.8);
-  else overview();
+  lookAt((port.x + 1) * TILE, (port.y + 1) * TILE, isNarrow() ? 0.86 : 1);
   app.audio.play('fanfare');
   app.ui.toast(`Welcome to ${city.name}. ${MODES[mode].text}`, 'good', 8);
   app.ui.refresh();
@@ -121,10 +122,11 @@ function run() {
   let uiTimer = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    const elapsed = Math.min(1, Math.max(0, (now - last) / 1000));
+    const dt = Math.min(0.05, elapsed);
     last = now;
     clock += dt;
-    stepGame(app.game, dt);
+    stepGame(app.game, elapsed);
     animate(dt);
     paint(clock);
     uiTimer += dt;

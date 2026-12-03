@@ -83,6 +83,8 @@ const SCENES = {
     company(stage, 200);
     centreOn(stage, ['city', 'windfarm', 'port'], 0.95, 4, 0);
     liven(stage, 1, true);
+    const port = stage.app.game.map.industries.find(ind => ind.kind === 'port');
+    select(stage.app, { type: 'industry', id: port.id });
   },
 };
 

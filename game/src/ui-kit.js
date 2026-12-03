@@ -75,7 +75,13 @@ export function icon(name, size = 20) {
 export function setHtml(el, html) {
   if (el.lastHtml === html) return;
   const scrolls = [...el.querySelectorAll('[data-scroll]')].map((node) => [node.dataset.scroll, node.scrollTop]);
+  const active = el.contains(document.activeElement) ? document.activeElement : null;
   el.innerHTML = html;
+  if (active?.dataset.act) {
+    const replacement = [...el.querySelectorAll('[data-act]')].find(node =>
+      node.dataset.act === active.dataset.act && node.dataset.args === active.dataset.args);
+    replacement?.focus({ preventScroll: true });
+  }
   el.lastHtml = html;
   for (const [key, top] of scrolls) {
     const node = el.querySelector(`[data-scroll="${key}"]`);

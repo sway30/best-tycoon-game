@@ -10,6 +10,8 @@ import { tickResearch } from './research.js';
 import { dailyWages } from './staff.js';
 import { closeFleetYear, dailyFleetCosts, stepVehicle } from './vehicles.js';
 
+import { tickQuay } from './quay.js';
+
 const SUBSTEP = 0.04;
 
 function checkOutcome(game) {
@@ -46,6 +48,7 @@ function newDay(game) {
 }
 
 function advance(game, h) {
+  tickQuay(game, h);
   for (const v of game.vehicles) stepVehicle(game, v, h);
   const before = Math.floor(game.time.day);
   game.time.day += h / DAY_SECONDS;

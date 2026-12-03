@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 150" role="img" aria-label="A packet freighter sailing past the harbor light">
+<defs><pattern id="waves" width="40" height="9" patternUnits="userSpaceOnUse"><path d="M3 5h20m5-3h6" stroke="#98e5d6" stroke-width="1.8"/></pattern></defs>
+<path fill="#eed9a3" d="M0 0h480v150H0z"/><circle fill="#ed814a" cx="366" cy="49" r="35"/>
+<path fill="#b4cbb6" d="m0 79 49-21 38 10 50-30 95 46 62-21 49 19 45-16 43 8 49-18v49H0z"/>
+<path fill="#759e9b" d="m0 86 82-11 51 8 44-9 73 15 70-11 51 3 64-17 45 6v35H0z"/>
+<path fill="#3d9ca1" d="M0 94q130-9 251-1t229-5v62H0z"/><path fill="url(#waves)" d="M0 102h480v48H0z"/>
+<g fill="#214654"><path d="m405 86 5-38h9l6 38z"/><path fill="#f3e3bb" d="m409 59 1-11h9l2 14z"/><path d="M407 45h15v4h-15zm1-9 7-6 7 6zm2 1h3v8h-3zm8 0h3v8h-3z"/><path d="m387 87 18-5 21-1 17 6-8 3z"/></g>
+<g stroke="#214654" stroke-width="2.5" stroke-linejoin="round"><path d="m162 81 1-51 49 50m-49-41 61 42m-4-1V43l39 38" fill="none"/><path fill="#d56943" d="M173 72h23v14h-23zm25 0h25v14h-25z"/><path fill="#efb554" d="M201 58h20v13h-20zm26 12h23v16h-23z"/><path fill="#f7e6bc" d="M107 81V60h39v21zm6-22V48h23v11z"/><path fill="#d36143" d="m113 47-2-16h13l2 16z"/><path fill="#214654" d="M119 65h5v4h-5zm12 0h5v4h-5z"/><path fill="#204953" d="m78 80 64 3 84 1 60-10-23 27-150 3z"/><path fill="#df7347" d="m94 95 176-3-7 9-150 3z"/></g>
+<g fill="#fbe2ae"><circle cx="145" cy="89" r="2"/><circle cx="158" cy="89" r="2"/><circle cx="171" cy="89" r="2"/></g>
+<g fill="none" stroke="#426b70" stroke-width="2"><path d="M40 33q6-4 11 2 5-6 11-4m183-10q4-3 8 1 3-4 8-3"/></g>
+</svg>

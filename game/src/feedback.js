@@ -2,7 +2,7 @@
 // profit popups and coins flying to the cash counter, whistles and fanfares, notices, month and
 // quarter summaries.
 import { worldToScreen } from './camera.js';
-import { coinBurst, popup } from './fx.js';
+import { coinBurst, dust, popup } from './fx.js';
 import { money } from './ui-kit.js';
 import { advice } from './ledger-panel.js';
 
@@ -19,6 +19,11 @@ export function drainGame(app) {
   const { game } = app;
   const audible = app.screen === 'play';
   for (const f of game.fx) {
+    if (f.type === 'charter') {
+      dust(app.fx, f.x, f.y);
+      popup(app.fx, f.x, f.y, 'CHARTER AWARDED', '#ffdc85', 22);
+      if (audible) app.audio.play('fanfare');
+    }
     if (f.type === 'pay') onPay(app, f, audible);
     else if (f.type === 'contract') popup(app.fx, f.x, f.y, `CONTRACT +${money(f.amount)}`, '#7dff9b', 24);
     else if (f.type === 'breakdown') popup(app.fx, f.x, f.y, 'Breakdown!', '#ff8a70', 17);

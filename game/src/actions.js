@@ -1,6 +1,6 @@
 // The action table: one function for every button and shortcut, calling into the rules and
 // answering with sound, effects and a notice. Arguments arrive as strings from data attributes.
-import { zoomAt } from './camera.js';
+import { clampCamera, zoomAt } from './camera.js';
 import { buildOnPlot, upgradeDepot } from './construction.js';
 import { acceptContract } from './contracts.js';
 import { borrow, repay } from './finance.js';
@@ -13,6 +13,8 @@ import { routeLength } from './network.js';
 import { routeCarries } from './industries.js';
 import { money } from './ui-kit.js';
 import { TILE } from './config.js';
+
+import { fitQuay, loadExpress } from './quay.js';
 
 export function createActions(app, host) {
   const say = (text, kind = 'info') => app.ui.toast(text, kind, 3.5);
@@ -27,8 +29,34 @@ export function createActions(app, host) {
   const vehicle = (id) => app.game.vehicles.find((v) => v.id === Number(id));
 
   const actions = {
+    quay() {
+      const port = app.game.map.industries.find(i => i.kind === 'port');
+      setTool(app, 'select');
+      select(app, { type: 'industry', id: port.id });
+    },
+    express() {
+      if (app.game.time.speed && (!app.game.outcome || app.game.outcome.continued)) loadExpress(app.game);
+    },
+    fitquay(id) {
+      if (!fitQuay(app.game, id)) return;
+      const port = app.game.map.industries.find(i => i.kind === 'port');
+      dust(app.fx, port.x * TILE, port.y * TILE);
+      app.audio.play('build');
+    },
+    lease(id) {
+      const plot = app.game.map.plots[Number(id)];
+      app.cam.x = (plot.x + 1) * TILE;
+      app.cam.y = (plot.y + 1) * TILE;
+      clampCamera(app.cam);
+      select(app, { type: 'plot', id: plot.id });
+    },
     newgame: (mode) => host.newGame(mode),
     quit: () => host.showTitle(),
+    successor() {
+      if (app.game.mode === 'campaign' && app.game.outcome?.won) {
+        host.newGame('campaign', app.game.quay.legacy + 1);
+      }
+    },
     continue() {
       app.game.outcome.continued = true;
     },
